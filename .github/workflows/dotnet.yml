@@ -1,0 +1,59 @@
+# Sürekli entegrasyon (CI): her push ve pull request'te projeyi derler ve tüm testleri çalıştırır.
+# Bu iş akışı HİÇBİR ŞEY YAYINLAMAZ (deploy yok); sunucuya, veritabanına veya SMTP'ye bağlanmaz.
+# Testler bellek içi SQLite kullandığı için gizli bilgiye (secret) ihtiyaç duymaz.
+name: .NET CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # Actions sekmesinden elle de çalıştırılabilir
+
+# İş akışı yalnızca kodu okuyabilir; depoya yazma yetkisi yoktur.
+permissions:
+  contents: read
+
+# Aynı dalda yeni bir push gelirse, eski ve artık gereksiz çalışma iptal edilir.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Derleme ve test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v4
+
+      - name: .NET 10 SDK kur
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Paketleri geri yükle (restore)
+        run: dotnet restore PraffLeather.sln
+
+      - name: Derle (build)
+        run: dotnet build PraffLeather.sln --configuration Release --no-restore
+
+      - name: Testleri çalıştır (test)
+        run: >-
+          dotnet test PraffLeather.sln
+          --configuration Release
+          --no-build
+          --logger "trx;LogFileName=test-results.trx"
+          --results-directory TestResults
+
+      - name: Test sonuçlarını sakla
+        if: always() # testler başarısız olsa bile sonuç dosyası yüklensin
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults/*.trx
+          retention-days: 14

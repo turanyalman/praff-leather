@@ -487,20 +487,38 @@ $RECYCLE.BIN/
 *.swp
 
 # --- PRAFF LEATHER: gizli / yerel dosyalar ---
+
+# Ortama özel ayar dosyaları (Production, Development, Staging, Local...).
+# Yalnızca sahte değerli örnek dosya paylaşılır.
+appsettings.*.json
+!appsettings.Example.json
+secrets.json
+.env
+
+# Veritabanları ve yedekler
 *.db
 *.db-shm
 *.db-wal
-wwwroot/uploads/
-appsettings.Production.json
-appsettings.Development.json
-.env
+*.sqlite
+*.sqlite3
+*.bak
 
-# --- Projeye özel (eski .gitignore'dan) ---
+# Sertifikalar, özel anahtarlar ve Data Protection anahtarları
+*.pem
+*.key
+**/keys/
+
+# Yerel yönetici bilgisi notu
+dev-admin.txt
+
+# Çalışma zamanı verileri: günlükler, yüklenen dosyalar, yayın çıktıları, paketler
 App_Data/
+wwwroot/uploads/
 publish/
-logs/*
-!logs/.gitkeep
 *.zip
+
+# logs/ klasörü boş kalır; .gitkeep, IIS stdout günlükleri için klasörün sunucuda
+# oluşmasını sağlar (PraffLeather.csproj bunu yayın paketine ekler).
 !/logs/
 /logs/*
 !/logs/.gitkeep
